@@ -115,6 +115,33 @@ body {
 #pinegrow-kit-studio .copy-prompt:hover {
   background: #ffb36f;
 }
+#pinegrow-kit-studio .studio-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+#pinegrow-kit-studio .reset-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / .3);
+  border-radius: 4px;
+  background: transparent;
+  color: rgb(255 255 255 / .88);
+  font-size: 13px;
+  font-weight: 600;
+}
+#pinegrow-kit-studio .reset-btn:hover {
+  border-color: rgb(255 255 255 / .7);
+  color: #fff;
+}
+#pinegrow-kit-studio:not(.is-client) .for-client,
+#pinegrow-kit-studio.is-client .for-non-client {
+  display: none !important;
+}
+#pinegrow-kit-studio.is-client .studio-top-actions {
+  margin-left: auto;
+}
 
 /* Layout */
 #pinegrow-kit-studio .studio-content {
@@ -219,6 +246,164 @@ body {
   border-radius: 4px;
   background: color-mix(in srgb, var(--pg-orange) 14%, var(--paper));
   color: var(--ink);
+}
+#pinegrow-kit-studio .client-banner {
+  padding: 10px 12px;
+  border-left: 3px solid var(--pg-blue);
+  border-radius: 4px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 13px;
+}
+#pinegrow-kit-studio .field-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+#pinegrow-kit-studio .sub-group {
+  display: grid;
+  gap: 12px;
+}
+#pinegrow-kit-studio .compact-checks {
+  display: grid;
+  gap: 6px;
+}
+#pinegrow-kit-studio .pill-row,
+#pinegrow-kit-studio .mood-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#pinegrow-kit-studio .pill-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 600;
+}
+#pinegrow-kit-studio .pill-btn:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+  color: var(--ink);
+}
+#pinegrow-kit-studio .pill-btn[aria-pressed="true"] {
+  border-color: var(--pg-blue);
+  background: var(--tint);
+  color: var(--ink);
+}
+#pinegrow-kit-studio .look-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+#pinegrow-kit-studio .shuffle-btn {
+  flex: none;
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+#pinegrow-kit-studio .studio-drawer {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+#pinegrow-kit-studio .studio-drawer summary {
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#pinegrow-kit-studio .studio-drawer summary::-webkit-details-marker {
+  display: none;
+}
+#pinegrow-kit-studio .studio-drawer summary::after {
+  content: "+";
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1;
+}
+#pinegrow-kit-studio .studio-drawer[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+#pinegrow-kit-studio .studio-drawer[open] summary::after {
+  content: "−";
+}
+#pinegrow-kit-studio .drawer-body {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+#pinegrow-kit-studio .brand-color-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#pinegrow-kit-studio .brand-color-row input[type="color"] {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 2px;
+  flex: none;
+  cursor: pointer;
+}
+#pinegrow-kit-studio .brand-color-row input[type="text"] {
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size: 13px;
+}
+#pinegrow-kit-studio .segmented.segmented-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#pinegrow-kit-studio .segmented.segmented-3 span {
+  min-height: 30px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+#pinegrow-kit-studio .brief-editor {
+  grid-area: brief;
+  min-height: 520px;
+  padding: 18px 20px;
+  border: 1px solid var(--pg-blue);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 13px/1.6 ui-monospace, "JetBrains Mono", monospace;
+  resize: vertical;
+}
+#pinegrow-kit-studio .prompt-actions .mini-button[aria-pressed="true"] {
+  border-color: var(--pg-blue);
+  background: var(--tint);
+  color: var(--ink);
+}
+#pinegrow-kit-studio .preflight-box {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--pg-orange) 55%, var(--line));
+  border-left: 3px solid var(--pg-orange);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pg-orange) 12%, var(--paper));
+  font-size: 12px;
+  line-height: 1.45;
+}
+#pinegrow-kit-studio .preflight-box strong {
+  font-size: 12px;
+  color: var(--ink);
+}
+#pinegrow-kit-studio .preflight-box ul {
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
 }
 #pinegrow-kit-studio .studio-field {
   display: grid;
@@ -833,7 +1018,7 @@ body {
   #pinegrow-kit-studio .studio-links {
     display: none;
   }
-  #pinegrow-kit-studio .studio-top .copy-prompt {
+  #pinegrow-kit-studio .studio-top .studio-top-actions {
     margin-left: auto;
   }
   #pinegrow-kit-studio .studio-content {

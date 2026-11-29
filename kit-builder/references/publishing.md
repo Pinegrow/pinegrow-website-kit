@@ -21,6 +21,10 @@ See `images.md`. Before handover, `kit.py check` lists the placeholder images th
 generated images, the ones missing from `source/image-credits.md`. Tell the user which images to replace, above all
 team portraits and testimonial photos that aren't of the real people.
 
+## Domain and social previews
+
+Open Graph (`og:url`, `og:image`) and `<link rel="canonical">` need the site's live `https://` URL to work in link previews. If the domain is known during the build, run `kit.py domain <kit> https://example.com`. Otherwise, note in `README.md` that the user should run that command (or update the `<head>` URLs) once their domain is set.
+
 ## Before handover
 
 1. `kit.py check` shows no errors.

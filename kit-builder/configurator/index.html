@@ -14,16 +14,16 @@
   <meta property="og:image" content="https://pinegrow.github.io/pinegrow-website-kit/promo/kit-builder-og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Pinegrow Kit Builder with homepage concepts in six visual directions">
+  <meta property="og:image:alt" content="The Pinegrow Kit Builder with homepage concepts in multiple visual directions">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kit Builder · Pinegrow">
   <meta name="twitter:description" content="Plan a website kit for your business: pick a look, pages and features, and your AI agent builds the kit for Pinegrow.">
   <meta name="twitter:image" content="https://pinegrow.github.io/pinegrow-website-kit/promo/kit-builder-og.jpg">
-  <meta name="twitter:image:alt" content="The Pinegrow Kit Builder with homepage concepts in six visual directions">
+  <meta name="twitter:image:alt" content="The Pinegrow Kit Builder with homepage concepts in multiple visual directions">
   <link rel="icon" href="./images/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Jost:wght@400;500;600&family=Libre+Franklin:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&family=Open+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&family=Space+Grotesk:wght@400;500;700&family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Jost:wght@400;500;600&family=Libre+Franklin:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&family=Open+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./preview.css">
   <script src="./app.js" defer></script>
@@ -33,16 +33,20 @@
     <header class="studio-top">
       <a class="studio-logo" href="https://pinegrow.com/"><img src="./images/pinegrow-logo.svg" alt="Pinegrow" width="122" height="24"></a>
       <h1 class="studio-name" id="page-title">Kit Builder</h1>
-      <nav class="studio-links" aria-label="Pinegrow website kit">
+      <nav class="studio-links for-non-client" aria-label="Pinegrow website kit">
         <a href="https://github.com/Pinegrow/pinegrow-website-kit#build-your-own-kits">How it works</a>
         <a href="https://github.com/Pinegrow/pinegrow-website-kit#kits-built-by-an-ai-agent">Example kits</a>
       </nav>
-      <button type="button" class="copy-prompt" data-copy="prompt">Copy prompt</button>
+      <div class="studio-top-actions">
+        <button type="button" class="reset-btn for-non-client" id="pk-reset" title="Reset all settings to defaults">Reset</button>
+        <button type="button" class="copy-prompt for-non-client" data-copy="prompt">Copy prompt</button>
+        <button type="button" class="copy-prompt for-client" id="pk-client-copy">Copy my choices</button>
+      </div>
     </header>
     <noscript><p class="javascript-required">Enable JavaScript to plan your kit and get the prompt.</p></noscript>
     <div class="studio-content">
       <div class="studio-controls">
-        <nav class="studio-steps" aria-label="Kit setup">
+        <nav class="studio-steps for-non-client" aria-label="Kit setup">
           <button type="button" data-step="business" aria-controls="pk-business-panel" aria-pressed="true"><span class="step-number">1</span>Business</button>
           <button type="button" data-step="look" aria-controls="pk-look-panel" aria-pressed="false"><span class="step-number">2</span>Look</button>
           <button type="button" data-step="pages" aria-controls="pk-pages-panel" aria-pressed="false"><span class="step-number">3</span>Pages</button>
@@ -56,15 +60,26 @@
             <strong>Copy prompt</strong> and paste it back into the agent.</p>
           <label class="studio-field">Start from an example
             <select id="pk-starter">
-              <option value="crux">Crux Climbing · Bouldering gym</option>
-              <option value="splash">Splash Swim School · Swim school</option>
-              <option value="yoga">Still Water Yoga · Yoga studio</option>
-              <option value="cafe">Ember &amp; Oat · Café &amp; bakery</option>
-              <option value="dental">Willowbend · Dental practice</option>
-              <option value="architecture">Northlight · Interior design</option>
-              <option value="portfolio">Ana Ruiz · Photographer</option>
-              <option value="agency">Field Office · Web agency</option>
-              <option value="blank">Start from scratch</option>
+              <optgroup label="Local &amp; studio">
+                <option value="crux">Crux Climbing · Bouldering gym</option>
+                <option value="splash">Splash Swim School · Swim school</option>
+                <option value="yoga">Still Water Yoga · Yoga studio</option>
+                <option value="cafe">Ember &amp; Oat · Café &amp; bakery</option>
+                <option value="dental">Willowbend · Dental practice</option>
+              </optgroup>
+              <optgroup label="Creative &amp; services">
+                <option value="architecture">Northlight · Interior design</option>
+                <option value="portfolio">Ana Ruiz · Photographer</option>
+                <option value="agency">Field Office · Web agency</option>
+              </optgroup>
+              <optgroup label="Tech, creator &amp; events">
+                <option value="saas">Relay · SaaS &amp; software app</option>
+                <option value="personal">Sam Rivera · Writer &amp; consultant</option>
+                <option value="event">Craft &amp; Code · Conference &amp; event</option>
+              </optgroup>
+              <optgroup label="Custom">
+                <option value="blank">Start from scratch</option>
+              </optgroup>
             </select>
           </label>
           <fieldset>
@@ -74,18 +89,75 @@
               <label><input type="radio" name="pk-mode" id="pk-mode-existing" value="existing"><span>Current website</span></label>
             </div>
           </fieldset>
-          <label class="studio-field" id="pk-url-field" hidden>Website address
-            <input id="pk-website-url" type="url" maxlength="300" placeholder="https://example.com" spellcheck="false">
-            <span class="studio-note">The agent reads your current site for the business, its content and its pages.</span>
+          <div class="field-row-2">
+            <label class="studio-field"><span>Business name <span class="optional">optional</span></span>
+              <input id="pk-biz-name" type="text" maxlength="80" placeholder="Updates preview live">
+            </label>
+            <label class="studio-field"><span>Site language</span>
+              <input id="pk-language" type="text" maxlength="60" list="pk-language-list" value="English" placeholder="English">
+              <datalist id="pk-language-list">
+                <option value="English"></option>
+                <option value="German"></option>
+                <option value="French"></option>
+                <option value="Spanish"></option>
+                <option value="Italian"></option>
+                <option value="Dutch"></option>
+                <option value="Portuguese"></option>
+                <option value="Slovenian"></option>
+                <option value="Japanese"></option>
+                <option value="Bilingual (English / German)"></option>
+              </datalist>
+            </label>
+          </div>
+          <label class="studio-field"><span>Headline or tagline <span class="optional">optional</span></span>
+            <input id="pk-biz-tagline" type="text" maxlength="120" placeholder="e.g. Modern dentistry without the rush.">
           </label>
+          <label class="studio-field" id="pk-domain-field"><span>Planned domain <span class="optional">optional</span></span>
+            <input id="pk-domain" type="url" maxlength="200" placeholder="https://example.com" spellcheck="false">
+            <span class="studio-note">Used for canonical links and Open Graph social sharing URLs.</span>
+          </label>
+          <div id="pk-existing-group" class="sub-group" hidden>
+            <label class="studio-field" id="pk-url-field">Website address
+              <input id="pk-website-url" type="url" maxlength="300" placeholder="https://example.com" spellcheck="false">
+              <span class="studio-note">The agent reads your current site for the business, its content and its pages.</span>
+            </label>
+            <fieldset>
+              <legend>What to keep from current site</legend>
+              <div class="compact-checks">
+                <label class="choice"><input type="checkbox" id="pk-keep-copy" checked>Keep facts &amp; copy</label>
+                <label class="choice"><input type="checkbox" id="pk-keep-brand">Keep brand colours</label>
+                <label class="choice"><input type="checkbox" id="pk-keep-structure">Keep page structure</label>
+              </div>
+            </fieldset>
+          </div>
           <label class="studio-field"><span>Describe the business <span class="optional">optional</span></span>
-            <textarea id="pk-notes" rows="5" maxlength="1500"></textarea>
+            <textarea id="pk-notes" rows="4" maxlength="1500"></textarea>
             <span class="studio-note" id="pk-notes-help"></span>
           </label>
+          <fieldset>
+            <legend>Tone of voice <span class="optional">optional</span></legend>
+            <div class="pill-row" id="pk-tones" role="group" aria-label="Tone of voice"></div>
+          </fieldset>
+          <details class="studio-drawer">
+            <summary>Design references &amp; inspiration <span class="optional">optional</span></summary>
+            <div class="drawer-body">
+              <label class="studio-field">Reference sites &amp; what you like
+                <textarea id="pk-references" rows="2" maxlength="500" placeholder="e.g. stripe.com for crisp spacing and clear pricing, aesop.com for quiet typography"></textarea>
+                <span class="studio-note">Give the agent 1–2 sites to borrow structure, rhythm or restraint from.</span>
+              </label>
+            </div>
+          </details>
           <button type="button" class="next-step" data-next="look">Next: choose a look</button>
         </section>
 
         <section id="pk-look-panel" class="studio-fields" data-panel="look" aria-label="Look" hidden>
+          <div class="client-banner for-client">
+            <p><strong>Pick a look you like</strong> — browse visual directions and colour palettes, then press <strong>Copy my choices</strong> at the top to send them back.</p>
+          </div>
+          <div class="look-head">
+            <div class="mood-bar" id="pk-moods" role="group" aria-label="Filter visual directions by mood"></div>
+            <button type="button" class="mini-button shuffle-btn" id="pk-shuffle" title="Try a random look and palette">Shuffle</button>
+          </div>
           <fieldset>
             <legend>Visual direction</legend>
             <div class="look-list" id="pk-looks"></div>
@@ -96,20 +168,99 @@
             <div class="palette-list" id="pk-palettes"></div>
           </fieldset>
           <p class="look-fonts" id="pk-fonts"></p>
-          <p class="studio-note">The kit gets three saved designs: your colours first, then the other two.</p>
-          <button type="button" class="next-step" data-next="pages">Next: pages and features</button>
+
+          <details class="studio-drawer" id="pk-customize-drawer">
+            <summary>Customize colours, fonts &amp; style</summary>
+            <div class="drawer-body">
+              <fieldset>
+                <legend>Brand colour override</legend>
+                <div class="brand-color-row">
+                  <input type="color" id="pk-brand-color" value="#1f66c2" aria-label="Pick brand colour">
+                  <input type="text" id="pk-brand-hex" maxlength="7" placeholder="#1f66c2" spellcheck="false" aria-label="Brand colour hex">
+                  <button type="button" class="mini-button" id="pk-brand-apply">Apply</button>
+                  <button type="button" class="mini-button" id="pk-brand-clear" hidden>Reset</button>
+                </div>
+                <div class="segmented segmented-3" id="pk-brand-surface-wrap">
+                  <label><input type="radio" name="pk-brand-surface" value="light" checked><span>Light</span></label>
+                  <label><input type="radio" name="pk-brand-surface" value="warm"><span>Warm</span></label>
+                  <label><input type="radio" name="pk-brand-surface" value="dark"><span>Dark</span></label>
+                </div>
+                <p class="studio-note">Generates a WCAG AA contrast-checked palette around your colour.</p>
+              </fieldset>
+              <label class="studio-field">Typography pairing
+                <select id="pk-font-pair"></select>
+              </label>
+              <fieldset>
+                <legend>Corners</legend>
+                <div class="segmented segmented-3">
+                  <label><input type="radio" name="pk-corners" value="auto" checked><span>Auto</span></label>
+                  <label><input type="radio" name="pk-corners" value="sharp"><span>Sharp</span></label>
+                  <label><input type="radio" name="pk-corners" value="soft"><span>Soft</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Spacing</legend>
+                <div class="segmented segmented-3">
+                  <label><input type="radio" name="pk-density" value="auto" checked><span>Auto</span></label>
+                  <label><input type="radio" name="pk-density" value="spacious"><span>Airy</span></label>
+                  <label><input type="radio" name="pk-density" value="compact"><span>Tight</span></label>
+                </div>
+              </fieldset>
+              <label class="studio-field for-non-client">Visual &amp; photography style
+                <select id="pk-photo-style">
+                  <option value="auto">Match the visual direction</option>
+                  <option value="candid">Candid &amp; natural photography</option>
+                  <option value="editorial">Editorial &amp; studio photography</option>
+                  <option value="architectural">Minimal &amp; architectural</option>
+                  <option value="moody">High-contrast dark &amp; moody</option>
+                  <option value="illustration">Illustrations, UI &amp; diagrams</option>
+                  <option value="type-led">Type-led with minimal photography</option>
+                </select>
+              </label>
+              <label class="studio-field for-non-client">Saved designs in Pinegrow
+                <select id="pk-design-strategy">
+                  <option value="3-palettes">3 curated palettes (same fonts)</option>
+                  <option value="3-moods">3 distinct moods &amp; font pairings (Light, Dark, Brand)</option>
+                  <option value="1-design">1 design only (fast single-client build)</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <label class="studio-field for-client"><span>Notes or feedback <span class="optional">optional</span></span>
+            <textarea id="pk-client-note" rows="3" maxlength="600" placeholder="Anything you’d like to adjust — colours, fonts, vibe, or favourite sections."></textarea>
+          </label>
+
+          <p class="studio-note for-non-client" id="pk-designs-note">The kit gets three saved designs: your colours first, then the other two.</p>
+          <button type="button" class="next-step for-non-client" data-next="pages">Next: pages and features</button>
         </section>
 
         <section id="pk-pages-panel" class="studio-fields" data-panel="pages" aria-label="Pages and features" hidden>
           <fieldset>
-            <legend>Pages to build</legend>
-            <div class="select-grid" id="pk-pages"></div>
+            <legend>Site structure</legend>
+            <div class="segmented">
+              <label><input type="radio" name="pk-site-type" id="pk-site-multi" value="multi" checked><span>Multi-page site</span></label>
+              <label><input type="radio" name="pk-site-type" id="pk-site-single" value="single"><span>Single-page site</span></label>
+            </div>
           </fieldset>
-          <div class="add-entry">
-            <label class="studio-field">Other pages <input id="pk-other-pages" placeholder="e.g. Our locations" maxlength="120"></label>
-            <button type="button" data-add="pages" class="mini-button">Add</button>
+
+          <div id="pk-multipage-group" class="sub-group">
+            <fieldset>
+              <legend>Pages to build</legend>
+              <div class="select-grid" id="pk-pages"></div>
+            </fieldset>
+            <div class="add-entry">
+              <label class="studio-field">Other pages <input id="pk-other-pages" placeholder="e.g. Our locations" maxlength="120"></label>
+              <button type="button" data-add="pages" class="mini-button">Add</button>
+            </div>
+            <div class="custom-list" id="pk-custom-pages" aria-label="Added pages"></div>
           </div>
-          <div class="custom-list" id="pk-custom-pages" aria-label="Added pages"></div>
+
+          <fieldset>
+            <legend>Homepage sections <span class="optional">live in preview</span></legend>
+            <div class="select-grid" id="pk-sections"></div>
+          </fieldset>
+
           <fieldset>
             <legend>What should the site do?</legend>
             <div class="feature-list" id="pk-features"></div>
@@ -137,10 +288,17 @@
               <option value="template">A kit to distribute or sell</option>
             </select>
           </label>
+          <div id="pk-starters-group" class="sub-group" hidden>
+            <fieldset>
+              <legend>Starter homepages to include</legend>
+              <div class="select-grid" id="pk-multi-starters"></div>
+            </fieldset>
+            <p class="studio-note">Each selected niche gets its own starter home page built from the shared block library.</p>
+          </div>
           <label class="studio-field">Images
             <select id="pk-images">
+              <option value="generated" selected>Generate images</option>
               <option value="stock">Find photos on Unsplash</option>
-              <option value="generated">Generate images</option>
               <option value="local">Use my own photos</option>
               <option value="placeholder">Use placeholders</option>
             </select>
@@ -168,6 +326,9 @@
             <input id="pk-wordpress" type="checkbox" disabled>
             <span><strong>WordPress block theme <em class="soon">Coming soon</em></strong>The skill builds static sites for now. Pinegrow can export the kit to WordPress later.</span>
           </label>
+          <label class="studio-field"><span>Extra instructions <span class="optional">optional</span></span>
+            <textarea id="pk-extra" rows="3" maxlength="800" placeholder="e.g. Use € for prices, make the header sticky, keep copy concise"></textarea>
+          </label>
         </section>
       </div>
 
@@ -190,13 +351,16 @@
           <div class="prompt-toolbar">
             <h2 class="stage-heading">Prompt for your AI agent</h2>
             <div class="prompt-actions">
+              <button type="button" class="mini-button" id="pk-edit-prompt" aria-pressed="false">Edit prompt</button>
+              <button type="button" class="mini-button" id="pk-client-share">Client feedback link</button>
               <button type="button" class="mini-button" id="pk-share">Copy setup link</button>
               <button type="button" class="mini-button" id="pk-download">Download .md</button>
             </div>
           </div>
           <article class="brief" id="pk-brief" aria-label="Prompt"></article>
-          <textarea id="pk-prompt-text" hidden readonly aria-hidden="true"></textarea>
+          <textarea class="brief-editor" id="pk-prompt-text" hidden aria-label="Editable prompt"></textarea>
           <aside class="handoff-side">
+            <div class="preflight-box" id="pk-warnings" hidden aria-live="polite"></div>
             <dl class="review-facts">
               <div><dt>Business</dt><dd id="pk-review-business"></dd></div>
               <div><dt>Look</dt><dd id="pk-review-look"></dd></div>

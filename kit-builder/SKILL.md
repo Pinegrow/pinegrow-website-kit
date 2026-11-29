@@ -1,5 +1,6 @@
 ---
 name: pinegrow-website-kit
+version: "1.3"
 description: Build a client-ready website kit as a Pinegrow project, with saved designs, component styles, Content panel annotations, a drag-and-drop block library and starter pages. Use when the user wants a website, template or kit made in or for Pinegrow (Pinegrow 10.1 or later).
 ---
 
@@ -68,19 +69,24 @@ styles and the traps that break the project.
 2. **Component styles.** Write `source/styles.txt` and run `kit.py styles`.
 3. **Blocks.** One file per block in `source/blocks/<NN-category>/<NN-block>.html`. Annotate them for the Content
    panel (`references/content-panel.md`).
-4. **Images.** Reference images as `images/<name>.webp` with `width` and `height`. Get the originals the way the
-   brief says (`references/images.md`): the user's photos, Unsplash or generated, into `source/images/`. Run
-   `kit.py optimize` to write the WebP files at the right size, and `kit.py images` for placeholders while an
-   original is still missing.
-5. **Pages.** Write the pages in `website/` from the blocks (copy a block, then change its content). For one
-   business these are the pages in the brief. For several businesses, each gets a starter home page
+4. **Images, favicon and social sharing.** Reference content images as `images/<name>.webp` with `width` and `height`.
+   Get the originals the way the brief says (`references/images.md`): the user's photos, Unsplash or generated, into
+   `source/images/`. Also provide a favicon (reuse an existing site's favicon/SVG, draw a crisp `website/images/favicon.svg`,
+   or generate a square `source/images/favicon.png`) and a `1200x630` Open Graph image (`source/images/og-image.png`,
+   or cropped from the homepage hero). Run `kit.py optimize` to write the WebP images, `favicon.png` (32×32),
+   `apple-touch-icon.png` (180×180) and `og-image.jpg` (1200×630), and `kit.py images` for placeholders while an original
+   is still missing.
+5. **Pages.** Write the pages in `website/` from the blocks (copy a block, then change its content). Give every page
+   its `<title>`, `<meta name="description">`, favicon links, and Open Graph / Twitter Card metadata (`references/images.md`).
+   For one business these are the pages in the brief. For several businesses, each gets a starter home page
    (`index-cafe.html`...). Add `index-blank.html` with only the header and footer, to start new pages from.
    On a site with several pages, make the header and footer Pinegrow components, so they stay the same on every
    page: define them on `index.html` and put instances on the other pages (`references/project-files.md`,
    Components).
 6. **Block library.** Run `kit.py library` (`references/block-library.md`).
 7. **Contact form.** If there is a contact page, follow `references/forms.md`.
-8. **Publishing.** Follow `references/publishing.md`.
+8. **Publishing.** Follow `references/publishing.md`. If the live domain is known, run `kit.py domain <kit> <url>` so
+   `canonical`, `og:url` and `og:image` use absolute URLs.
 
 Close the project in Pinegrow before you edit its files or run `kit.py`, and tell the user to open it again
 afterwards. Pinegrow can otherwise save its open copy over your changes.

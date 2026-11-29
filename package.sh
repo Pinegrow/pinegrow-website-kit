@@ -8,7 +8,15 @@
 # Usage: ./package.sh 1.1
 set -euo pipefail
 cd "$(dirname "$0")"
-version="${1:?Give the version, for example: ./package.sh 1.1}"
+version="${1:?Give the version, for example: ./package.sh 1.2}"
+if ! grep -q "^version: \"$version\"$" kit-builder/SKILL.md; then
+    echo "kit-builder/SKILL.md version does not match $version. Update it and commit first."
+    exit 1
+fi
+if ! grep -q "const skillVersion = \"$version\";" kit-builder/configurator/app.js; then
+    echo "kit-builder/configurator/app.js skillVersion does not match $version. Update it and commit first."
+    exit 1
+fi
 # Untracked files never get into the zips (git archive), so only uncommitted changes stop it.
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Commit your changes first; the zips are made from the last commit:"

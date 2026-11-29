@@ -53,3 +53,47 @@ and run `kit.py optimize`. Look at each result and regenerate garbled text, extr
 If you can't generate images but the user wants generated ones, write the prompts and use placeholders. The user
 generates the images with their own tool, saves them in `source/images/` under the same names, and runs
 `kit.py optimize` (or asks you to).
+
+
+## Favicon and social sharing (OG)
+
+Every kit should ship with a crisp favicon and Open Graph / Twitter Card metadata so links look finished in browser tabs, bookmarks, messaging apps and social feeds.
+
+### Favicon
+
+Pick the best source for the project:
+
+1. **Existing website or supplied logo:** If redesigning an existing site or the user supplied a logo/SVG in their photo folder, reuse its favicon or derive it from that mark.
+2. **Crisp geometric SVG (default for new sites):** Write a minimal `website/images/favicon.svg` using a simple emblem or monogram in the active design's `primary` and `on-primary` colors. Vector marks stay sharp at 16×16 and 32×32.
+3. **Generated raster icon:** When an illustrated mark fits better, generate a bold, high-contrast square (`1:1`, no tiny text) icon into `source/images/favicon.png`.
+
+When `source/images/favicon.*` exists, `kit.py optimize` automatically writes `website/images/favicon.png` (32×32) and `website/images/apple-touch-icon.png` (180×180). Link them in every page's `<head>`:
+
+```html
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png" sizes="180x180">
+```
+
+### Open Graph image and social tags
+
+Social crawlers (LinkedIn, X, WhatsApp, iMessage, Slack) handle **1200×630 JPG** far more reliably than WebP:
+
+1. Put a `1200×630` landscape brand visual in `source/images/og-image.png` (generated, reused from an existing site if high-res, or copied from the homepage hero original).
+2. `kit.py optimize` automatically writes `website/images/og-image.jpg` at `1200×630`. (You can also run `kit.py fit source/images/hero.png website/images/og-image.jpg 1200x630`.)
+3. Add per-page metadata in `<head>` on every content page (`og:type` is `website` on normal pages, `article` on blog/journal posts; set `og:locale` to match the brief's `Language:`):
+
+```html
+<meta name="description" content="...">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Business Name">
+<meta property="og:title" content="Page Title · Business Name">
+<meta property="og:description" content="...">
+<meta property="og:image" content="images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="...">
+<meta name="twitter:card" content="summary_large_image">
+```
+
+Social platforms require absolute `https://...` URLs for `og:image`, `og:url` and `canonical`. If the brief includes a live domain, run `python3 <skill folder>/scripts/kit.py domain <kit> https://example.com` after writing the pages to stamp absolute URLs across every page. If the domain isn't decided yet, leave `images/og-image.jpg` relative and remind the user in `README.md` to run `kit.py domain` before publishing.

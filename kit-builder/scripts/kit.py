@@ -7,7 +7,8 @@
   python3 kit.py images KIT      make grey placeholders for images the pages and blocks use but don't exist
   python3 kit.py optimize KIT    write every image the pages use from its original in source/images/, at the size
                                  the page asks for, as WebP when the src ends in .webp
-  python3 kit.py fit SRC OUT WxH  resize and center-crop one image to exactly W x H (.webp or .jpg)
+  python3 kit.py fit SRC OUT WxH  resize and center-crop one image to exactly W x H (.webp, .jpg or .png)
+  python3 kit.py domain KIT URL   set canonical, og:url and absolute og:image URLs on every page
   python3 kit.py library KIT     build the block library (website/blocks/) from source/blocks/
   python3 kit.py check KIT       check the kit and list what to fix
 
@@ -424,17 +425,23 @@ def image_size(path):
 
 
 def convert(src, out, W, H, quality=80):
-    """Scales src to cover W x H, crops the center and writes out (.webp or .jpg). Uses ImageMagick, ffmpeg, or
+    """Scales src to cover W x H, crops the center and writes out (.webp, .jpg or .png). Uses ImageMagick, ffmpeg, or
     sips (macOS) with cwebp for WebP. Returns the tool used."""
     import subprocess
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    webp = out.lower().endswith(".webp")
+    ext = os.path.splitext(out)[1].lower()
+    webp = ext == ".webp"
+    png = ext == ".png"
     if shutil.which("magick"):
-        subprocess.run(["magick", src, "-auto-orient", "-resize", f"{W}x{H}^", "-gravity", "center", "-extent",
-                        f"{W}x{H}", "-strip", "-quality", str(quality), out], check=True, capture_output=True)
+        cmd = ["magick", src, "-auto-orient", "-resize", f"{W}x{H}^", "-gravity", "center", "-extent",
+               f"{W}x{H}", "-strip"]
+        if not png:
+            cmd += ["-quality", str(quality)]
+        cmd.append(out)
+        subprocess.run(cmd, check=True, capture_output=True)
         return "magick"
     if shutil.which("ffmpeg"):
-        codec = ["-c:v", "libwebp", "-quality", str(quality)] if webp else ["-q:v", "3"]
+        codec = ["-c:v", "libwebp", "-quality", str(quality)] if webp else ([] if png else ["-q:v", "3"])
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf",
                         f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}", "-frames:v", "1"]
                        + codec + [out], check=True, capture_output=True)
@@ -442,8 +449,9 @@ def convert(src, out, W, H, quality=80):
     if shutil.which("sips") and (not webp or shutil.which("cwebp")):
         w, h = image_size(src)
         scale = max(W / w, H / h)
-        tmp = out + ".tmp." + ("png" if webp else "jpg")
-        subprocess.run(["sips", "-s", "format", "png" if webp else "jpeg", "-z", str(max(H, round(h * scale))),
+        sips_fmt = "png" if (webp or png) else "jpeg"
+        tmp = out + ".tmp." + ("png" if (webp or png) else "jpg")
+        subprocess.run(["sips", "-s", "format", sips_fmt, "-z", str(max(H, round(h * scale))),
                         str(max(W, round(w * scale))), src, "--out", tmp], check=True, capture_output=True)
         if webp:
             subprocess.run(["sips", "-c", str(H), str(W), tmp, "--out", tmp], check=True, capture_output=True)
@@ -484,20 +492,25 @@ def page_images(p):
     return wanted
 
 
+def find_original(originals, rel_base):
+    for ext in (".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG", ".JPEG"):
+        cand = os.path.join(originals, rel_base + ext)
+        if os.path.exists(cand):
+            return cand
+    return None
+
+
 def cmd_optimize(kit):
     """Writes every image the pages use from its original in source/images/ (any name.png/.jpg/.jpeg/.webp with the
-    same base name), at the width and height the <img> asks for, in the format of the src (WebP for .webp)."""
+    same base name), at the width and height the <img> asks for, in the format of the src (WebP for .webp).
+    Also writes favicon.png (32x32), apple-touch-icon.png (180x180) from source/images/favicon.*, and
+    og-image.jpg (1200x630) from source/images/og-image.* when those originals exist."""
     p = paths(kit)
     originals = os.path.join(p["source"], "images")
     made, missing, kept = [], [], []
     for src, (w, h) in sorted(page_images(p).items()):
-        base = os.path.splitext(os.path.basename(src))[0]
-        orig = None
-        for ext in (".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG", ".JPEG"):
-            cand = os.path.join(originals, os.path.dirname(src)[len("images/"):], base + ext)
-            if os.path.exists(cand):
-                orig = cand
-                break
+        rel_base = os.path.join(os.path.dirname(src)[len("images/"):], os.path.splitext(os.path.basename(src))[0])
+        orig = find_original(originals, rel_base)
         out = os.path.join(p["web"], src)
         if not orig:
             (kept if os.path.exists(out) else missing).append(src)
@@ -509,11 +522,68 @@ def cmd_optimize(kit):
             continue
         convert(orig, out, w, h)
         made.append(f"{src} {w}x{h} {os.path.getsize(out) // 1024} KB")
+
+    # Favicon and Open Graph assets when originals exist in source/images/
+    specials = [
+        ("favicon", "images/favicon.png", 32, 32),
+        ("favicon", "images/apple-touch-icon.png", 180, 180),
+        ("og-image", "images/og-image.jpg", 1200, 630),
+    ]
+    for base, target_rel, w, h in specials:
+        orig = find_original(originals, base)
+        if not orig:
+            continue
+        out = os.path.join(p["web"], target_rel)
+        if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(orig) and image_size(out) == (w, h):
+            kept.append(target_rel)
+            continue
+        convert(orig, out, w, h)
+        made.append(f"{target_rel} {w}x{h} {os.path.getsize(out) // 1024} KB")
+
     for line in made:
         print("wrote " + line)
     if missing:
         print("no original in source/images for: " + ", ".join(missing))
     print(f"{len(made)} written, {len(kept)} up to date or without an original, {len(missing)} missing")
+
+
+def cmd_domain(kit, domain):
+    """Sets or updates canonical, og:url and absolute og:image / twitter:image URLs on every content page."""
+    p = paths(kit)
+    base = domain.strip().rstrip("/")
+    if not re.match(r"^https?://", base, re.I):
+        base = "https://" + base
+    pages = sorted(f for f in os.listdir(p["web"]) if f.endswith(".html") and f not in ("index-blank.html", "404.html"))
+    updated = 0
+    for name in pages:
+        path = os.path.join(p["web"], name)
+        text = read(path)
+        orig_text = text
+        page_url = f"{base}/" if name == "index.html" else f"{base}/{name}"
+
+        # canonical
+        if re.search(r'<link\s+rel="canonical"\s+href="[^"]*"\s*/?>', text):
+            text = re.sub(r'(<link\s+rel="canonical"\s+href=")[^"]*(")', rf'\g<1>{page_url}\2', text, count=1)
+        elif "</head>" in text:
+            text = text.replace("</head>", f'  <link rel="canonical" href="{page_url}">\n</head>', 1)
+
+        # og:url
+        if re.search(r'<meta\s+property="og:url"\s+content="[^"]*"\s*/?>', text):
+            text = re.sub(r'(<meta\s+property="og:url"\s+content=")[^"]*(")', rf'\g<1>{page_url}\2', text, count=1)
+        elif "</head>" in text:
+            text = text.replace("</head>", f'  <meta property="og:url" content="{page_url}">\n</head>', 1)
+
+        # og:image & twitter:image -> absolute URL
+        def absolutize(m):
+            val = m.group(2)
+            rel = re.sub(r"^https?://[^/]+/", "", val).lstrip("./")
+            return f"{m.group(1)}{base}/{rel}{m.group(3)}"
+
+        text = re.sub(r'(<meta\s+(?:property="og:image"|name="twitter:image")\s+content=")([^"]+)(")', absolutize, text)
+        if text != orig_text:
+            write(path, text)
+            updated += 1
+    print(f"updated {updated} of {len(pages)} pages with domain {base}")
 
 
 def cmd_images(kit):
@@ -867,6 +937,23 @@ def cmd_check(kit):
                 warn(f"{url}: missing meta description")
             if 'href="tailwind_theme/tailwind.css"' not in text:
                 err(f"{url}: doesn't link tailwind_theme/tailwind.css")
+            if url not in ("index-blank.html", "404.html"):
+                if not re.search(r'<link\b[^>]*rel="(?:shortcut )?icon"', text):
+                    warn(f"{url}: missing favicon (<link rel=\"icon\">)")
+                for prop in ("og:title", "og:description", "og:image"):
+                    if not re.search(rf'<meta\b[^>]*property="{prop}"[^>]*content="[^"]+"', text):
+                        warn(f"{url}: missing {prop} meta tag")
+                if not re.search(r'<meta\b[^>]*name="twitter:card"[^>]*content="[^"]+"', text):
+                    warn(f"{url}: missing twitter:card meta tag")
+                og_img = re.search(r'<meta\b[^>]*property="og:image"[^>]*content="([^"]+)"', text)
+                if og_img:
+                    img_val = og_img.group(1)
+                    if img_val.lower().endswith(".webp"):
+                        warn(f"{url}: og:image uses WebP ({img_val}); use a 1200x630 JPG or PNG for social crawlers")
+                    if not re.match(r"^https?://", img_val, re.I):
+                        local_og = os.path.normpath(os.path.join(base_dir, img_val.split("?")[0]))
+                        if not os.path.exists(local_og):
+                            err(f"{url}: og:image \"{img_val}\" doesn't exist")
         for n in walk(root):
             a = n["attrs"]
             for name in ("href", "src"):
@@ -969,8 +1056,9 @@ def cmd_check(kit):
             for f in sorted(os.listdir(orig_dir)):
                 if not f.startswith(".") and is_placeholder(os.path.join(orig_dir, f)):
                     holders.append(os.path.splitext(f)[0])
+        non_webp_ok = {"favicon.png", "favicon.ico", "apple-touch-icon.png", "og-image.jpg", "og-image.png"}
         for f in files:
-            if not f.lower().endswith((".webp", ".svg")):
+            if not f.lower().endswith((".webp", ".svg")) and f.lower() not in non_webp_ok:
                 warn(f"images/{f} is not WebP: keep the original in source/images, use a .webp src and run "
                      "kit.py optimize")
         if holders:
@@ -979,8 +1067,9 @@ def cmd_check(kit):
         credits = os.path.join(p["source"], "image-credits.md")
         if ("unsplash" in source or "generat" in source) and files:
             listed = read(credits) if os.path.exists(credits) else ""
-            missing = [f for f in files if f not in holders and os.path.splitext(f)[0] not in holders
-                       and os.path.splitext(f)[0] not in listed]
+            icon_files = {"favicon.svg", "favicon.png", "favicon.ico", "apple-touch-icon.png"}
+            missing = [f for f in files if f.lower() not in icon_files and f not in holders
+                       and os.path.splitext(f)[0] not in holders and os.path.splitext(f)[0] not in listed]
             if missing:
                 warn(f"images not in source/image-credits.md: {', '.join(missing)}")
 
@@ -1001,6 +1090,11 @@ def css_escape(c):
 def main():
     if len(sys.argv) == 5 and sys.argv[1] == "fit":
         cmd_fit(sys.argv[2], sys.argv[3], sys.argv[4])
+        return
+    if len(sys.argv) == 4 and sys.argv[1] == "domain":
+        if not os.path.isdir(os.path.join(sys.argv[2], "website")):
+            sys.exit(f"{sys.argv[2]} has no website/ folder. Run: python3 kit.py init {sys.argv[2]}")
+        cmd_domain(sys.argv[2], sys.argv[3])
         return
     if len(sys.argv) != 3 or sys.argv[1] not in ("init", "designs", "styles", "images", "optimize", "library",
                                                   "check"):
