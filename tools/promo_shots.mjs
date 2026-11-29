@@ -2,7 +2,7 @@
 // the gift page and the README. Needs Node 22+ (built-in WebSocket) and Google Chrome; no npm packages.
 //
 //   node tools/promo_shots.mjs            all images into promo/
-//   node tools/promo_shots.mjs designs    only the named steps (shots, starters, designs, blocks, pages, examples, gif)
+//   node tools/promo_shots.mjs designs    only the named steps (shots, starters, designs, blocks, pages, email, examples, gif)
 //
 // The saved designs (projectdb.pgml) are colour and font variables, so other designs than the active one are shown
 // by overriding --color-* and --font-* on :root, with the design's Google Fonts loaded.
@@ -179,7 +179,11 @@ async function open(b, file, { width = 1440, height = 900, design = null, scale 
 }
 
 async function screenshot(b, out, { fullPage = false, clip = null } = {}) {
-    const params = { format: "png", captureBeyondViewport: fullPage || !!clip };
+    const jpeg = out.endsWith(".jpg");
+    const params = { format: jpeg ? "jpeg" : "png", captureBeyondViewport: fullPage || !!clip };
+    if (jpeg) {
+        params.quality = 82;
+    }
     if (fullPage) {
         const size = await evaluate(b, `({ w: document.documentElement.scrollWidth,
             h: document.documentElement.scrollHeight })`);
@@ -194,15 +198,15 @@ async function screenshot(b, out, { fullPage = false, clip = null } = {}) {
 }
 
 // Renders a composed HTML page (in promo/compose/) to a PNG of the given size.
-async function compose(b, name, html, width, height) {
+async function compose(b, name, html, width, height, ext = "png") {
     const dir = path.join(OUT, "compose");
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `${name}.html`);
     fs.writeFileSync(file, html);
     // Height 0: as tall as the composed page.
-    await open(b, file, { width, height: height || 900, scale: 1 });
-    await screenshot(b, path.join(OUT, `${name}.png`), { fullPage: !height });
-    console.log(`promo/${name}.png`);
+    await open(b, file, { width, height: height || 100, scale: 1 });
+    await screenshot(b, path.join(OUT, `${name}.${ext}`), { fullPage: !height });
+    console.log(`promo/${name}.${ext}`);
 }
 
 const shot = (name) => `../shots/${name}`;
@@ -282,6 +286,23 @@ async function examples(b) {
             .frame img { max-height: 3200px; object-fit: cover; object-position: top; }
         </style>${frame(shot(`example-${dir}-full.png`))}`, 1520, 0);
     }
+}
+
+// Small images for emails: 1200 px wide (600 px at 2x), JPEG, without labels. The six starters, and the four kits
+// an AI agent built with the kit-builder skill (needs the shots of the examples step).
+async function email(b) {
+    const style = (columns, background) => `<style>${COMPOSE_STYLE}
+        body { background: ${background}; padding: 24px; }
+        .grid { display: grid; grid-template-columns: repeat(${columns}, 1fr); gap: 18px; }
+        .frame { border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 22px -8px rgba(0,0,0,.3); }
+        .bar { height: 16px; gap: 5px; padding: 0 8px; } .bar i { width: 6px; height: 6px; }
+    </style>`;
+    const starterCards = STARTERS.map(([file]) => frame(shot(file.replace(".html", ".png")))).join("");
+    await compose(b, "email-starters", `<!doctype html>${style(3, "#f2eee5")}<div class="grid">${starterCards}</div>`,
+        1200, 0, "jpg");
+    const exampleCards = EXAMPLES.map(([dir]) => frame(shot(`example-${dir}.png`))).join("");
+    await compose(b, "email-examples", `<!doctype html>${style(2, "#e8e2d4")}<div class="grid">${exampleCards}</div>`,
+        1200, 0, "jpg");
 }
 
 async function starters(b) {
@@ -377,6 +398,9 @@ async function main() {
         }
         if (want("pages")) {
             await pages(b);
+        }
+        if (want("email")) {
+            await email(b);
         }
         if (want("examples")) {
             await examples(b);
